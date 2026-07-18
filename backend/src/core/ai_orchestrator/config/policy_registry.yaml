@@ -1,0 +1,35 @@
+# Policy Registry (Prompt 06 Part 2, 2.4: "Decoupled Logic").
+#
+# Adding a new model's cost weight, or changing a task's default routing
+# preference, is a config change here -- never a DecisionEngine code change.
+
+task_defaults:
+  - task_type: background_removal
+    default_preference: quality_first   # core product feature -- correctness over speed
+  - task_type: upscaling
+    default_preference: balanced
+  - task_type: face_restoration
+    default_preference: quality_first
+  - task_type: background_generation
+    default_preference: quality_first   # generative tasks are already slow; don't also cut corners
+  - task_type: object_detection
+    default_preference: latency_first   # typically a cascade's cheap first stage
+  - task_type: segmentation
+    default_preference: balanced
+
+# Relative cost weight per registered model (higher = more expensive per
+# call, e.g. more GPU-seconds). Used by cost_optimized routing and folded
+# into every preference's score. Unlisted models default to 1.0 (neutral).
+cost_weights:
+  - registry_key: "rmbg-2.0@2.0.0"
+    weight: 1.0
+  - registry_key: "sam2@2.1-hiera-large"
+    weight: 1.8
+  - registry_key: "grounding-dino@tiny"
+    weight: 0.4
+  - registry_key: "real-esrgan@x4plus"
+    weight: 1.2
+  - registry_key: "sdxl-inpaint@1.0"
+    weight: 4.5
+  - registry_key: "controlnet-canny-sdxl@1.0"
+    weight: 5.0

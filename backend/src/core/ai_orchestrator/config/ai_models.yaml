@@ -1,0 +1,138 @@
+# Hybrid Model Registry seed configuration.
+#
+# Per Prompt 06 (1.4, "Configurability"): every weights_uri below is an
+# environment-variable placeholder, substituted at load time by
+# `ModelRegistry.load_from_yaml` (see registry.py). Nothing here is a
+# hardcoded filesystem path or bucket name -- the same file is used
+# unchanged across local, staging, and production; only the environment
+# differs. Set these in backend/.env (see .env.example's AI section).
+#
+# `status: champion` means this model currently serves production traffic
+# for its task. Exactly one champion may exist per task_type -- the
+# registry raises loudly if that invariant is ever violated (see
+# ModelRegistry.get_champion). New entries should be registered as
+# `experimental` or `challenger` and go through AutoPromotionService
+# before ever being flipped to `champion` by hand.
+
+models:
+  - model_id: rmbg-2.0
+    version: "2.0.0"
+    task_type: background_removal
+    source: foundation
+    architecture: BiRefNet
+    weights_uri: "${RMBG_WEIGHTS_URI}"
+    license: "BRIA RAIL-M (commercial license required for production use)"
+    status: champion
+    benchmarks:
+      iou: 0.91
+      inference_ms_p50: 180
+
+  - model_id: sam2
+    version: "2.1-hiera-large"
+    task_type: segmentation
+    source: foundation
+    architecture: SAM2-Hiera-Large
+    weights_uri: "${SAM2_CONFIG_NAME}|${SAM2_CHECKPOINT_URI}"
+    license: Apache-2.0
+    status: champion
+    benchmarks:
+      iou: 0.94
+      inference_ms_p50: 220
+
+  - model_id: grounding-dino
+    version: "tiny"
+    task_type: object_detection
+    source: foundation
+    architecture: Grounding-DINO-Tiny
+    weights_uri: "${GROUNDING_DINO_WEIGHTS_URI}"
+    license: Apache-2.0
+    status: champion
+    benchmarks:
+      map: 0.56
+      inference_ms_p50: 90
+
+  - model_id: real-esrgan
+    version: "x4plus"
+    task_type: upscaling
+    source: foundation
+    architecture: RRDBNet
+    weights_uri: "${REAL_ESRGAN_WEIGHTS_URI}"
+    license: BSD-3-Clause
+    status: champion
+    benchmarks:
+      psnr: 27.8
+      inference_ms_p50: 340
+
+  - model_id: gfpgan
+    version: "1.4"
+    task_type: face_restoration
+    source: foundation
+    architecture: GFPGAN-clean
+    weights_uri: "${GFPGAN_WEIGHTS_URI}"
+    license: Apache-2.0
+    status: champion
+    benchmarks:
+      fid: 27.1
+      inference_ms_p50: 210
+
+  - model_id: codeformer
+    version: "1.0"
+    task_type: face_restoration
+    source: foundation
+    architecture: CodeFormer
+    weights_uri: "${CODEFORMER_WEIGHTS_URI}"
+    license: "S-Lab 1.0 (research/non-commercial by default -- verify commercial terms)"
+    status: challenger
+    benchmarks:
+      fid: 25.6
+      inference_ms_p50: 260
+
+  - model_id: lama
+    version: "big-lama"
+    task_type: inpainting
+    source: foundation
+    architecture: LaMa-FourierConv
+    weights_uri: "${LAMA_DEVICE_OR_WEIGHTS_URI}"
+    license: Apache-2.0
+    status: champion
+    benchmarks:
+      fid: 8.9
+      inference_ms_p50: 150
+
+  - model_id: sdxl-inpaint
+    version: "1.0"
+    task_type: background_generation
+    source: foundation
+    architecture: SDXL-UNet
+    weights_uri: "${SDXL_WEIGHTS_URI}"
+    license: "CreativeML Open RAIL++-M"
+    status: champion
+    benchmarks:
+      clip_score: 0.31
+      inference_ms_p50: 3200
+
+  - model_id: controlnet-canny-sdxl
+    version: "1.0"
+    task_type: guided_generation
+    source: foundation
+    architecture: SDXL-UNet+ControlNet
+    weights_uri: "${SDXL_WEIGHTS_URI}|${CONTROLNET_CANNY_WEIGHTS_URI}"
+    license: Apache-2.0
+    status: champion
+    benchmarks:
+      clip_score: 0.29
+      inference_ms_p50: 3600
+
+  # Proprietary layer: registered once Phase 7's first training run
+  # produces a checkpoint. Left as `experimental` (not `champion` or even
+  # `challenger`) until then -- an entry with no real weights_uri and no
+  # benchmarks must never be selectable by the router.
+  - model_id: custom-seg
+    version: "0.0.0-unreleased"
+    task_type: segmentation
+    source: custom
+    architecture: "TBD -- set when Phase 7 trainer is implemented"
+    weights_uri: "${CUSTOM_SEG_WEIGHTS_URI}"
+    license: proprietary
+    status: experimental
+    benchmarks: {}

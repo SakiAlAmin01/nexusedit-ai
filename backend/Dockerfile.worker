@@ -1,0 +1,33 @@
+# syntax=docker/dockerfile:1
+#
+# GPU Worker Pool image. Built from a CUDA base image since inference
+# (segmentation, matting, etc.) requires GPU acceleration. Deployed as a
+# separate Kubernetes deployment/node pool from the Core API, scaling on
+# queue depth rather than request volume (see System Architecture Blueprint).
+
+FROM nvidia/cuda:12.4.1-runtime-ubuntu22.04 AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    DEBIAN_FRONTEND=noninteractive
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        python3.12 python3-pip python3.12-venv \
+        libgl1 libglib2.0-0 curl \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --create-home --uid 1000 appuser
+
+WORKDIR /app
+
+COPY requirements.txt requirements-worker.txt ./
+RUN pip install --no-cache-dir -r requirements-worker.txt
+
+COPY . .
+RUN chown -R appuser:appuser /app
+USER appuser
+
+# Entrypoint is added in Phase 3 (AI/ML Pipeline) when src/workers/ gains its
+# first queue-consumer implementation, per the incremental development plan.
+CMD ["python3", "-m", "src.workers.main"]

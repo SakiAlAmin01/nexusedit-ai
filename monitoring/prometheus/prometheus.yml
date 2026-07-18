@@ -1,0 +1,18 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "nexusedit-core-api"
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["backend:8000"]
+        labels:
+          service: "core-api"
+          environment: "local"
+
+  # Added in Phase 7 once the GPU worker pool exposes model-inference
+  # metrics (batch throughput, GPU memory, queue depth):
+  # - job_name: "nexusedit-gpu-worker"
+  #   static_configs:
+  #     - targets: ["worker:9100"]

@@ -1,0 +1,3 @@
+This folder is part of the frontend's mandated structure (see frontend/README.md)
+but has no content yet — it's populated as features that need it are built.
+Kept in git via this file, since git does not track empty directories.
